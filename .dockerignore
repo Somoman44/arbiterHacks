@@ -1,0 +1,13 @@
+.venv/
+.git/
+.pytest_cache/
+__pycache__/
+*.pyc
+dataset/
+dataset.zip
+debug_out/
+review_queue/
+captures/notebooks/
+Colab/milestone1/
+Colab/milestone2/
+tests/
