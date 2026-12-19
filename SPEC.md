@@ -30,7 +30,7 @@
 
 - **Zero-PyTorch Edge Predictor (`captures/src/infer.py`):** Implement preprocessing in pure `Pillow` + `NumPy` (matching `timm` `val_transform`: resize/center-crop to `256x256` and ImageNet normalize) + `onnxruntime` on `best_milestone2.onnx`. Contract: `(H, W, 3) uint8 -> (1, 3, 256, 256) float32 -> probs (6,) float32`, routing predictions with `confidence < 0.70` to `"review"`.
 - **Service & Review Queue (`captures/app/`):** Lightweight FastAPI app exposing `GET /health` and `POST /predict` (accepts an uploaded camera frame and returns `{raw_class, routed_bin, confidence, probs}`), saving `"review"`-routed frames to a local review folder for contamination audits.
-- **Container (`Dockerfile` + `requirements-edge.txt`):** Minimal `python:3.12-slim` CPU image (no `torch`/`timm`, keeping image size small for x86_64/ARM64 edge devices) bundling `best_milestone2.onnx`, `captures/src/`, and `captures/app/`.
+- **Container (`Dockerfile` + `requirements-edge.txt`):** Minimal `python:3.12-slim` CPU image (no `torch`/`timm`, keeping image size small) built with `docker buildx` for `linux/amd64,linux/arm64` edge devices, bundling `best_milestone2.onnx`, `captures/src/`, and `captures/app/`.
 - **Verification:**
   - `pytest`: verify pure-NumPy preprocessing parity against `timm` (`max_abs_diff < 1e-5`), `(H, W, 3) uint8 -> probs (6,) float32` summing to `1.0`, `tau=0.70` `"review"` routing, and FastAPI `TestClient` `/health` + `/predict`.
-  - Container check: `docker build` and smoke-test `/health` + `/predict`.
+  - Container check: `docker build` / `docker buildx` (`linux/amd64,linux/arm64`) and smoke-test `/health` + `/predict`.
